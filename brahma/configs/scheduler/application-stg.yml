@@ -1,0 +1,106 @@
+spring:
+  jmx:
+    enabled: 'true'
+  profile:
+    actives: staging
+
+server:
+  port: '8081'
+  shutdown: graceful
+  tomcat:
+    max-threads: '50'
+    mbeanregistry:
+      enabled: 'true'
+
+mysql:
+  master:
+    connection-test-query: Select 1
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    max-pool-size: '10'
+    min-pool-size: '5'
+    password: ${MYSQL_MASTER_PASSWORD}
+    pool-name: brahma_scheduler_master_hikari_pool
+    show-sql: 'false'
+    url: ${MYSQL_MASTER_URL}
+    username: ${MYSQL_MASTER_USERNAME}
+  slave:
+    connection-test-query: Select 1
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    max-pool-size: '5'
+    min-pool-size: '2'
+    password: ${MYSQL_SLAVE_PASSWORD}
+    pool-name: brahma_scheduler_slave_hikari_pool
+    url: ${MYSQL_SLAVE_URL}
+    username: ${MYSQL_SLAVE_USERNAME}
+
+redis:
+  database: '0'
+  host: ${REDIS_HOST}
+  max-idle-connections: '5'
+  max-total-connections: '10'
+  min-idle-connections: '2'
+  password: ${REDIS_PASSWORD}
+  port: ${REDIS_PORT:6379}
+  key:
+    prefix: BRAHMA_SCHEDULER_STG_
+
+scheduler:
+  enabled: 'true'
+  pool-size: '5'
+  thread-name-prefix: scheduler-
+  jobs:
+    example:
+      enabled: 'true'
+      fixed-rate: '60000'
+    cleanup:
+      enabled: 'true'
+      cron: '0 0 0 * * ?'
+    health-check:
+      enabled: 'true'
+      fixed-rate: '120000'
+
+cronitor:
+  ping:
+    url: https://cronitor.link/
+
+logging:
+  level:
+    com:
+      sugarfit:
+        brahma: INFO
+    org:
+      springframework: INFO
+
+management:
+  endpoint:
+    health:
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus,info
+  metrics:
+    enable:
+      all: 'false'
+      hikaricp: 'true'
+      jvm:
+        gc: 'true'
+        threads:
+          states: 'true'
+      process:
+        cpu:
+          usage: 'true'
+    export:
+      prometheus:
+        enabled: 'true'
+
+app:
+  name: brahma-scheduler
+  version: '1.0.0'
+  environment: staging
+
+---
+spring:
+  application:
+    name: brahma-scheduler
+  profiles: brahma-scheduler

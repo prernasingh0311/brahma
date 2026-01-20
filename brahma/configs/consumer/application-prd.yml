@@ -1,0 +1,144 @@
+spring:
+  jmx:
+    enabled: 'true'
+  profile:
+    actives: production
+
+server:
+  port: '8082'
+  shutdown: graceful
+  tomcat:
+    max-threads: '200'
+    mbeanregistry:
+      enabled: 'true'
+
+mysql:
+  master:
+    connection-test-query: Select 1
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    max-pool-size: '40'
+    min-pool-size: '20'
+    password: ${MYSQL_MASTER_PASSWORD}
+    pool-name: brahma_consumer_master_hikari_pool
+    show-sql: 'false'
+    url: ${MYSQL_MASTER_URL}
+    username: ${MYSQL_MASTER_USERNAME}
+  slave:
+    connection-test-query: Select 1
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    max-pool-size: '20'
+    min-pool-size: '10'
+    password: ${MYSQL_SLAVE_PASSWORD}
+    pool-name: brahma_consumer_slave_hikari_pool
+    url: ${MYSQL_SLAVE_URL}
+    username: ${MYSQL_SLAVE_USERNAME}
+
+redis:
+  database: '0'
+  host: ${REDIS_HOST}
+  max-idle-connections: '10'
+  max-total-connections: '20'
+  min-idle-connections: '5'
+  password: ${REDIS_PASSWORD}
+  port: ${REDIS_PORT}
+  key:
+    prefix: BRAHMA_CONSUMER_
+
+kafka:
+  bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+  consumer:
+    group-id: brahma-consumer-group
+    auto-offset-reset: earliest
+    enable-auto-commit: 'false'
+    concurrency: '5'
+    max-poll-records: '500'
+  producer:
+    acks: all
+    retries: '5'
+    batch-size: '16384'
+    linger-ms: '1'
+  topics:
+    example: example-topic
+    example-raw: example-raw-topic
+    dlq: brahma-dlq
+
+mq:
+  client:
+    api-auth-token: ${MQ_API_AUTH_TOKEN}
+    application-id: brahma-consumer-prd
+    batch-size: '20'
+    cache-refresh-initial: '900000'
+    cache-refresh-schedule: '900000'
+    consumer-enabled: 'true'
+    producer-enabled: 'true'
+    enabled: 'true'
+    environment: PRODUCTION
+    flush-interval-millis: '1000'
+    keep-alive-duration: '5000'
+    max-idle-connections: '5000'
+    open-circuit-duration: '10000'
+    server-api-url: ${MQ_SERVER_URL}
+    server-connection-timeouts: '10000'
+  listener:
+    example-event:
+      mq-id: '300'
+    example-event-dlt:
+      mq-id: '301'
+  producer:
+    id:
+      example-event: '300'
+      example-event-dlt: '301'
+
+http-pool:
+  default:
+    connectRequestTimeout: '3000'
+    connectionTimeout: '3000'
+    defaultMaxConnectionsPerRoute: '20'
+    maxConnections: '100'
+    socketTimeout: '10000'
+
+logging:
+  level:
+    com:
+      sugarfit:
+        brahma: INFO
+    org:
+      springframework: WARN
+      apache:
+        kafka: WARN
+
+management:
+  endpoint:
+    env:
+      keys-to-sanitize: ""
+    health:
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus,info,metrics
+  metrics:
+    enable:
+      all: 'false'
+      hikaricp: 'true'
+      jvm:
+        gc: 'true'
+        threads:
+          states: 'true'
+      process:
+        cpu:
+          usage: 'true'
+    export:
+      prometheus:
+        enabled: 'true'
+
+app:
+  name: brahma-consumer
+  version: '1.0.0'
+  environment: production
+
+---
+spring:
+  application:
+    name: brahma-consumer
+  profiles: brahma-consumer

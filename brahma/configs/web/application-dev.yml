@@ -1,0 +1,133 @@
+spring:
+  jmx:
+    enabled: 'true'
+  profile:
+    actives: dev
+
+server:
+  port: '8080'
+  shutdown: graceful
+  tomcat:
+    max-threads: '100'
+    mbeanregistry:
+      enabled: 'true'
+  http:
+    auth-token-header: Authorization
+    auth-tokens: ${AUTH_TOKENS}
+
+mysql:
+  master:
+    connection-test-query: Select 1
+    driver-class-name: org.h2.Driver
+    max-pool-size: '5'
+    min-pool-size: '2'
+    password: ${DB_PASSWORD:}
+    pool-name: brahma_master_hikari_pool
+    show-sql: 'true'
+    url: jdbc:h2:mem:brahma;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: ${DB_USERNAME:sa}
+  slave:
+    connection-test-query: Select 1
+    driver-class-name: org.h2.Driver
+    max-pool-size: '3'
+    min-pool-size: '1'
+    password: ${DB_PASSWORD:}
+    pool-name: brahma_slave_hikari_pool
+    url: jdbc:h2:mem:brahma;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: ${DB_USERNAME:sa}
+
+redis:
+  database: '0'
+  host: ${REDIS_HOST:localhost}
+  max-idle-connections: '10'
+  max-total-connections: '20'
+  min-idle-connections: '5'
+  password: ${REDIS_PASSWORD:}
+  port: '6379'
+  key:
+    prefix: BRAHMA_
+
+http-pool:
+  default:
+    connectRequestTimeout: '10000'
+    connectionTimeout: '10000'
+    defaultMaxConnectionsPerRoute: '20'
+    maxConnections: '100'
+    socketTimeout: '30000'
+
+external-service:
+  example-api:
+    host: ${EXAMPLE_API_HOST:http://localhost:9090}
+    http:
+      connect-timeout: '3000'
+      max-attempts: '3'
+      max-period: '500'
+      period: '70'
+      socket-timeout: '5000'
+    api:
+      key: Authorization
+      token: ${EXAMPLE_API_TOKEN:dev-token}
+
+feature:
+  debug:
+    enabled: 'true'
+  example:
+    enabled: 'true'
+    rollout-percent: '100'
+
+logging:
+  level:
+    com:
+      sugarfit:
+        brahma: DEBUG
+    org:
+      springframework: INFO
+      hibernate:
+        SQL: DEBUG
+
+management:
+  endpoint:
+    health:
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus,info,metrics
+  metrics:
+    enable:
+      all: 'false'
+      hikaricp: 'true'
+      jvm:
+        gc: 'true'
+        threads:
+          states: 'true'
+      process:
+        cpu:
+          usage: 'true'
+      tomcat: 'true'
+    export:
+      prometheus:
+        enabled: 'true'
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: 'true'
+
+app:
+  name: brahma-web
+  version: '1.0.0'
+  environment: dev
+
+h2:
+  console:
+    enabled: 'true'
+    path: /h2-console
+
+---
+spring:
+  application:
+    name: brahma-web
+  profiles: brahma-web

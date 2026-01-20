@@ -1,0 +1,28 @@
+#!/bin/sh
+# Maven Wrapper Script
+# Automatically downloads and uses the correct Maven version
+
+set -e
+
+MAVEN_PROJECTBASEDIR="${MAVEN_BASEDIR:-$(cd "$(dirname "$0")" && pwd)}"
+export MAVEN_PROJECTBASEDIR
+
+MAVEN_WRAPPER_JAR="$MAVEN_PROJECTBASEDIR/.mvn/wrapper/maven-wrapper.jar"
+MAVEN_WRAPPER_PROPERTIES="$MAVEN_PROJECTBASEDIR/.mvn/wrapper/maven-wrapper.properties"
+
+if [ -r "$MAVEN_WRAPPER_PROPERTIES" ]; then
+    distributionUrl=$(grep "distributionUrl" "$MAVEN_WRAPPER_PROPERTIES" | cut -d'=' -f2-)
+fi
+
+MAVEN_HOME="${MAVEN_HOME:-$HOME/.m2/wrapper/dists/apache-maven-3.9.6}"
+
+if [ ! -d "$MAVEN_HOME" ]; then
+    echo "Downloading Maven..."
+    mkdir -p "$HOME/.m2/wrapper/dists"
+    curl -fsSL "$distributionUrl" -o /tmp/maven.zip
+    unzip -q /tmp/maven.zip -d "$HOME/.m2/wrapper/dists"
+    rm /tmp/maven.zip
+fi
+
+export PATH="$MAVEN_HOME/bin:$PATH"
+exec mvn "$@"

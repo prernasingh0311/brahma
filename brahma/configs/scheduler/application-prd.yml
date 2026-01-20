@@ -1,0 +1,108 @@
+spring:
+  jmx:
+    enabled: 'true'
+  profile:
+    actives: production
+
+server:
+  port: '8081'
+  shutdown: graceful
+  tomcat:
+    max-threads: '100'
+    mbeanregistry:
+      enabled: 'true'
+
+mysql:
+  master:
+    connection-test-query: Select 1
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    max-pool-size: '20'
+    min-pool-size: '10'
+    password: ${MYSQL_MASTER_PASSWORD}
+    pool-name: brahma_scheduler_master_hikari_pool
+    show-sql: 'false'
+    url: ${MYSQL_MASTER_URL}
+    username: ${MYSQL_MASTER_USERNAME}
+  slave:
+    connection-test-query: Select 1
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    max-pool-size: '15'
+    min-pool-size: '5'
+    password: ${MYSQL_SLAVE_PASSWORD}
+    pool-name: brahma_scheduler_slave_hikari_pool
+    url: ${MYSQL_SLAVE_URL}
+    username: ${MYSQL_SLAVE_USERNAME}
+
+redis:
+  database: '0'
+  host: ${REDIS_HOST}
+  max-idle-connections: '5'
+  max-total-connections: '10'
+  min-idle-connections: '5'
+  password: ${REDIS_PASSWORD}
+  port: ${REDIS_PORT}
+  key:
+    prefix: BRAHMA_SCHEDULER_
+
+scheduler:
+  enabled: 'true'
+  pool-size: '10'
+  thread-name-prefix: scheduler-
+  jobs:
+    example:
+      enabled: 'true'
+      fixed-rate: '60000'
+    cleanup:
+      enabled: 'true'
+      cron: '0 0 0 * * ?'
+    health-check:
+      enabled: 'true'
+      fixed-rate: '300000'
+
+cronitor:
+  ping:
+    url: https://cronitor.link/
+
+logging:
+  level:
+    com:
+      sugarfit:
+        brahma: INFO
+    org:
+      springframework: WARN
+
+management:
+  endpoint:
+    env:
+      keys-to-sanitize: ""
+    health:
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus,info,metrics
+  metrics:
+    enable:
+      all: 'false'
+      hikaricp: 'true'
+      jvm:
+        gc: 'true'
+        threads:
+          states: 'true'
+      process:
+        cpu:
+          usage: 'true'
+    export:
+      prometheus:
+        enabled: 'true'
+
+app:
+  name: brahma-scheduler
+  version: '1.0.0'
+  environment: production
+
+---
+spring:
+  application:
+    name: brahma-scheduler
+  profiles: brahma-scheduler

@@ -1,0 +1,128 @@
+spring:
+  jmx:
+    enabled: 'true'
+  profile:
+    actives: production
+
+server:
+  port: '8080'
+  shutdown: graceful
+  tomcat:
+    max-threads: '250'
+    mbeanregistry:
+      enabled: 'true'
+  http:
+    auth-token-header: Authorization
+    auth-tokens: ${AUTH_TOKENS}
+
+mysql:
+  master:
+    connection-test-query: Select 1
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    max-pool-size: '40'
+    min-pool-size: '15'
+    password: ${MYSQL_MASTER_PASSWORD}
+    pool-name: brahma_master_hikari_pool
+    show-sql: 'false'
+    url: ${MYSQL_MASTER_URL}
+    username: ${MYSQL_MASTER_USERNAME}
+  slave:
+    connection-test-query: Select 1
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    max-pool-size: '40'
+    min-pool-size: '15'
+    password: ${MYSQL_SLAVE_PASSWORD}
+    pool-name: brahma_slave_hikari_pool
+    url: ${MYSQL_SLAVE_URL}
+    username: ${MYSQL_SLAVE_USERNAME}
+
+redis:
+  database: '0'
+  host: ${REDIS_HOST}
+  max-idle-connections: '5'
+  max-total-connections: '10'
+  min-idle-connections: '5'
+  password: ${REDIS_PASSWORD}
+  port: ${REDIS_PORT}
+  key:
+    prefix: BRAHMA_
+
+http-pool:
+  default:
+    connectRequestTimeout: '3000'
+    connectionTimeout: '3000'
+    defaultMaxConnectionsPerRoute: '20'
+    maxConnections: '100'
+    socketTimeout: '10000'
+
+external-service:
+  example-api:
+    host: ${EXAMPLE_API_HOST}
+    http:
+      connect-timeout: '3000'
+      max-attempts: '3'
+      max-period: '200'
+      period: '100'
+      socket-timeout: '5000'
+    api:
+      key: Authorization
+      token: ${EXAMPLE_API_TOKEN}
+
+feature:
+  debug:
+    enabled: 'false'
+  example:
+    enabled: 'true'
+    rollout-percent: '100'
+
+logging:
+  level:
+    com:
+      sugarfit:
+        brahma: INFO
+    org:
+      springframework: WARN
+      hibernate: ERROR
+
+management:
+  endpoint:
+    env:
+      keys-to-sanitize: ""
+    health:
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: info,health,prometheus,metrics
+  metrics:
+    enable:
+      all: 'false'
+      hikaricp: 'true'
+      jvm:
+        gc: 'true'
+        threads:
+          states: 'true'
+      process:
+        cpu:
+          usage: 'true'
+      tomcat: 'true'
+    export:
+      prometheus:
+        enabled: 'true'
+
+springdoc:
+  api-docs:
+    enabled: 'false'
+  swagger-ui:
+    enabled: 'false'
+
+app:
+  name: brahma-web
+  version: '1.0.0'
+  environment: production
+
+---
+spring:
+  application:
+    name: brahma-web
+  profiles: brahma-web
